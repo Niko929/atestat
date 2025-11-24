@@ -8,6 +8,10 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "django-filter (>=25.2,<26.0)",
+    "djangorestframework (>=3.16.1,<4.0.0)",
+    "stripe (>=14.0.1,<15.0.0)",
+    "dotenv (>=0.9.9,<0.10.0)"
 ]
 
 

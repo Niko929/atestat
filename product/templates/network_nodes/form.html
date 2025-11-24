@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}Редактирование {{ form.instance.name }}{% else %}Добавление нового звена{% endif %} - Электронная сеть
+{% endblock %}
+
+{% block page_title %}
+    {% if form.instance.pk %}Редактирование звена{% else %}Добавление нового звена{% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+    {% if form.instance.pk %}{{ form.instance.name }}{% else %}Заполните информацию о новом звене сети{% endif %}
+{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'product:network_nodes_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> Назад к списку
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-{% if form.instance.pk %}edit{% else %}plus{% endif %}"></i>
+                    {% if form.instance.pk %}Редактирование информации{% else %}Создание нового звена{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Основная информация -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">
+                                    Название <span class="text-danger">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.node_type.id_for_label }}" class="form-label">
+                                    Тип звена <span class="text-danger">*</span>
+                                </label>
+                                {{ form.node_type }}
+                                {% if form.node_type.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.node_type.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Контактная информация -->
+                    <h6 class="border-bottom pb-2 mb-3">
+                        <i class="fas fa-address-card"></i> Контактная информация
+                    </h6>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.country.id_for_label }}" class="form-label">
+                                    Страна <span class="text-danger">*</span>
+                                </label>
+                                {{ form.country }}
+                                {% if form.country.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.country.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.city.id_for_label }}" class="form-label">
+                                    Город <span class="text-danger">*</span>
+                                </label>
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.city.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="{{ form.street.id_for_label }}" class="form-label">
+                                    Улица <span class="text-danger">*</span>
+                                </label>
+                                {{ form.street }}
+                                {% if form.street.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.street.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.house_number.id_for_label }}" class="form-label">
+                                    Номер дома <span class="text-danger">*</span>
+                                </label>
+                                {{ form.house_number }}
+                                {% if form.house_number.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.house_number.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Поставщик и финансы -->
+                    <h6 class="border-bottom pb-2 mb-3">
+                        <i class="fas fa-sitemap"></i> Иерархия и финансы
+                    </h6>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.supplier.id_for_label }}" class="form-label">
+                                    Поставщик
+                                </label>
+                                {{ form.supplier }}
+                                <div class="form-text">
+                                    Выберите поставщика из существующих звеньев сети
+                                </div>
+                                {% if form.supplier.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.supplier.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.debt.id_for_label }}" class="form-label">
+                                    Задолженность
+                                </label>
+                                {{ form.debt }}
+                                <div class="form-text">
+                                    Задолженность перед поставщиком в рублях
+                                </div>
+                                {% if form.debt.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.debt.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            {% if form.instance.pk %}Сохранить изменения{% else %}Создать звено{% endif %}
+                        </button>
+                        <a href="{% url 'product:network_nodes_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ network_node.name }} - Электронная сеть{% endblock %}
+
+{% block page_title %}{{ network_node.name }}{% endblock %}
+{% block page_subtitle %}{{ network_node.get_node_type_display }} • Уровень {{ network_node.hierarchy_level }}{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group">
+    <a href="{% url 'product:network_nodes_update' network_node.id %}" class="btn btn-outline-primary">
+        <i class="fas fa-edit"></i> Редактировать
+    </a>
+    <a href="{% url 'product:network_nodes_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> Назад к списку
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Основная информация -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Основная информация
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Тип звена:</strong> 
+                            <span class="badge 
+                                {% if network_node.node_type == 'factory' %}bg-success
+                                {% elif network_node.node_type == 'retail' %}bg-primary
+                                {% else %}bg-secondary{% endif %}">
+                                {{ network_node.get_node_type_display }}
+                            </span>
+                        </p>
+                        <p><strong>Уровень иерархии:</strong> {{ network_node.hierarchy_level }}</p>
+                        <p><strong>Email:</strong> {{ network_node.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Задолженность:</strong> 
+                            <span class="{% if network_node.debt > 100000 %}debt-high{% elif network_node.debt > 50000 %}debt-medium{% else %}debt-low{% endif %}">
+                                {{ network_node.debt|floatformat:2 }} руб.
+                            </span>
+                        </p>
+                        <p><strong>Дата создания:</strong> {{ network_node.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Адрес -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map-marker-alt"></i> Адрес
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Страна:</strong> {{ network_node.country }}</p>
+                <p><strong>Город:</strong> {{ network_node.city }}</p>
+                <p><strong>Улица:</strong> {{ network_node.street }}</p>
+                <p><strong>Дом:</strong> {{ network_node.house_number }}</p>
+            </div>
+        </div>
+
+        <!-- Поставщик -->
+        {% if network_node.supplier %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-truck"></i> Поставщик
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>{{ network_node.supplier.name }}</h6>
+                        <p class="mb-1">
+                            <span class="badge 
+                                {% if network_node.supplier.node_type == 'factory' %}bg-success
+                                {% elif network_node.supplier.node_type == 'retail' %}bg-primary
+                                {% else %}bg-secondary{% endif %}">
+                                {{ network_node.supplier.get_node_type_display }}
+                            </span>
+                            • Уровень {{ network_node.supplier.hierarchy_level }}
+                        </p>
+                        <p class="text-muted mb-0">{{ network_node.supplier.email }}</p>
+                    </div>
+                    <a href="{% url 'network_node_detail' network_node.supplier.id %}" class="btn btn-outline-primary">
+                        <i class="fas fa-external-link-alt"></i> Перейти
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-md-4">
+        <!-- Продукты -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-boxes"></i> Продукты
+                </h5>
+                <span class="badge bg-primary">{{ network_node.products.count }}</span>
+            </div>
+            <div class="card-body">
+                {% if network_node.products.all %}
+                    {% for product in network_node.products.all %}
+                    <div class="border-bottom pb-2 mb-2 {% if forloop.last %}border-bottom-0 mb-0{% endif %}">
+                        <h6 class="mb-1">{{ product.name }}</h6>
+                        <p class="mb-1 text-muted">Модель: {{ product.model }}</p>
+                        <small class="text-muted">
+                            Выпуск: {{ product.release_date|date:"d.m.Y" }} 
+                            ({{ product.years_on_market }} лет на рынке)
+                        </small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center mb-0">Продукты отсутствуют</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Клиенты (если есть) -->
+        {% if network_node.clients.all %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users"></i> Клиенты
+                </h5>
+                <span class="badge bg-info">{{ network_node.clients.count }}</span>
+            </div>
+            <div class="card-body">
+                {% for client in network_node.clients.all %}
+                <div class="border-bottom pb-2 mb-2 {% if forloop.last %}border-bottom-0 mb-0{% endif %}">
+                    <h6 class="mb-1">{{ client.name }}</h6>
+                    <p class="mb-1">
+                        <span class="badge 
+                            {% if client.node_type == 'factory' %}bg-success
+                            {% elif client.node_type == 'retail' %}bg-primary
+                            {% else %}bg-secondary{% endif %}">
+                            {{ client.get_node_type_display }}
+                        </span>
+                    </p>
+                    <small class="text-muted">{{ client.email }}</small>
+                    <br>
+                    <a href="{% url 'network_node_detail' client.id %}" class="btn btn-sm btn-outline-primary mt-1">
+                        <i class="fas fa-eye"></i> Просмотр
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
