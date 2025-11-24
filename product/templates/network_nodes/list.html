@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Все звенья сети - Электронная сеть{% endblock %}
+
+{% block page_title %}Звенья сети{% endblock %}
+{% block page_subtitle %}Иерархическая структура сети по продаже электроники{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'product:network_nodes_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Добавить звено
+    </a>
+{% endblock %}
+
+{% block content %}
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Город</label>
+                <select name="city" class="form-select">
+                    <option value="">Все города</option>
+                    {% for city in cities %}
+                        <option value="{{ city }}" {% if request.GET.city == city %}selected{% endif %}>
+                            {{ city }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Тип звена</label>
+                <select name="node_type" class="form-select">
+                    <option value="">Все типы</option>
+                    <option value="factory" {% if request.GET.node_type == 'factory' %}selected{% endif %}>Завод</option>
+                    <option value="retail" {% if request.GET.node_type == 'retail' %}selected{% endif %}>Розничная сеть</option>
+                    <option value="entrepreneur" {% if request.GET.node_type == 'entrepreneur' %}selected{% endif %}>ИП</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-filter"></i> Фильтровать
+                </button>
+                <a href="{% url 'product:network_nodes_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список звеньев -->
+<div class="row">
+    {% for node in network_nodes %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card hierarchy-level-{{ node.hierarchy_level }}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="badge
+                    {% if node.node_type == 'factory' %}bg-success
+                    {% elif node.node_type == 'retail' %}bg-primary
+                    {% else %}bg-secondary{% endif %}">
+                    {{ node.get_node_type_display }}
+                </span>
+                <small class="text-muted">Уровень: {{ node.hierarchy_level }}</small>
+            </div>
+
+            <div class="card-body">
+                <h5 class="card-title">{{ node.name }}</h5>
+
+                <div class="mb-2">
+                    <i class="fas fa-envelope text-muted"></i>
+                    <small>{{ node.email }}</small>
+                </div>
+
+                <div class="mb-2">
+                    <i class="fas fa-map-marker-alt text-muted"></i>
+                    <small>{{ node.city }}, {{ node.country }}</small>
+                </div>
+
+                {% if node.supplier %}
+                <div class="mb-2">
+                    <i class="fas fa-truck text-muted"></i>
+                    <small>
+                        Поставщик: {{ node.supplier.name }}
+                    </small>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <i class="fas fa-money-bill-wave text-muted"></i>
+                    <small class="{% if node.debt > 100000 %}debt-high{% elif node.debt > 50000 %}debt-medium{% else %}debt-low{% endif %}">
+                        Задолженность: {{ node.debt|floatformat:2 }} руб.
+                    </small>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'product:network_nodes_detail' node.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i> Подробнее
+                    </a>
+                    <a href="{% url 'product:network_nodes_update' node.id %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-footer text-muted">
+                <small>Создано: {{ node.created_at|date:"d.m.Y H:i" }}</small>
+                {% if node.products.count > 0 %}
+                <span class="badge bg-light text-dark float-end">
+                    {{ node.products.count }} продуктов
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> Звенья сети не найдены.
+            <a href="{% url 'product:network_nodes_create' %}" class="alert-link">Добавить первое звено</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
