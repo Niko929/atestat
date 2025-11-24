@@ -73,7 +73,7 @@ class NetworkNodeCreateView(CreateView):
         'name', 'node_type', 'email', 'country', 'city',
         'street', 'house_number', 'supplier', 'debt'
     ]
-    success_url = reverse_lazy('network_nodes_list')
+    success_url = reverse_lazy('network_node_list')
 
     def form_valid(self, form):
         messages.success(self.request, 'Звено сети успешно создано!')
